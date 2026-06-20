@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "redstone",
+	"key": {
+		"B": "minecraft:redstone_block",
+		"R": "minecraft:redstone",
+		"E": "minecraft:ender_pearl"
+	},
+	"pattern": [
+		" E ",
+		"RBR",
+		" R "
+	],
+	"result": {
+		"id": "remoteredstone:remote_redstone_block",
+		"count": 1
+	}
+}

@@ -1,0 +1,6 @@
+{
+	"model": {
+		"type": "minecraft:model",
+		"model": "remoteredstone:block/remote_redstone_block"
+	}
+}

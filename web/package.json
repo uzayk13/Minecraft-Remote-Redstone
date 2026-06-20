@@ -1,0 +1,10 @@
+{
+  "name": "remote-redstone-control",
+  "version": "1.0.0",
+  "description": "Localhost control server + dashboard for the Remote Redstone Minecraft mod",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT"
+}

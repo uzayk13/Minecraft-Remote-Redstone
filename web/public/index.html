@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Remote Redstone</title>
+<style>
+	:root {
+		--bg: #0d0f12;
+		--panel: #171a1f;
+		--edge: #262b33;
+		--text: #e7e9ec;
+		--muted: #8a909a;
+		--on: #ff3b30;
+		--on-glow: rgba(255, 59, 48, 0.55);
+		--off: #3a4049;
+	}
+
+	* { box-sizing: border-box; }
+
+	html, body {
+		margin: 0;
+		height: 100%;
+		font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+		background: radial-gradient(circle at 50% 0%, #1a1d23 0%, var(--bg) 60%);
+		color: var(--text);
+	}
+
+	body {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 24px;
+	}
+
+	.panel {
+		width: 100%;
+		max-width: 380px;
+		background: var(--panel);
+		border: 1px solid var(--edge);
+		border-radius: 18px;
+		padding: 32px 28px 28px;
+		box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+		text-align: center;
+	}
+
+	h1 {
+		margin: 0 0 4px;
+		font-size: 20px;
+		letter-spacing: 0.5px;
+	}
+
+	.sub {
+		margin: 0 0 28px;
+		font-size: 13px;
+		color: var(--muted);
+	}
+
+	.lamp {
+		width: 96px;
+		height: 96px;
+		margin: 0 auto 24px;
+		border-radius: 50%;
+		background: var(--off);
+		border: 4px solid #20242b;
+		transition: background 0.25s ease, box-shadow 0.25s ease;
+	}
+	.lamp.on {
+		background: var(--on);
+		box-shadow: 0 0 8px var(--on-glow), 0 0 36px var(--on-glow), 0 0 72px var(--on-glow);
+	}
+
+	.status {
+		font-size: 28px;
+		font-weight: 700;
+		letter-spacing: 2px;
+		margin-bottom: 4px;
+	}
+	.status.on { color: var(--on); }
+	.status.off { color: var(--muted); }
+
+	.meta {
+		font-size: 12px;
+		color: var(--muted);
+		min-height: 16px;
+		margin-bottom: 26px;
+	}
+
+	button {
+		width: 100%;
+		padding: 16px;
+		font-size: 17px;
+		font-weight: 600;
+		letter-spacing: 0.5px;
+		color: #fff;
+		background: var(--on);
+		border: none;
+		border-radius: 12px;
+		cursor: pointer;
+		transition: transform 0.08s ease, filter 0.15s ease, background 0.2s ease;
+	}
+	button:hover { filter: brightness(1.08); }
+	button:active { transform: scale(0.98); }
+	button:disabled { opacity: 0.6; cursor: wait; }
+	button.is-on { background: var(--off); }
+
+	.row {
+		display: flex;
+		gap: 10px;
+		margin-top: 10px;
+	}
+	.row button {
+		font-size: 14px;
+		padding: 11px;
+		background: #21262e;
+	}
+
+	.conn {
+		margin-top: 22px;
+		font-size: 11px;
+		color: var(--muted);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 7px;
+	}
+	.dot {
+		width: 8px; height: 8px; border-radius: 50%;
+		background: var(--off);
+	}
+	.dot.live { background: #2ecc71; }
+	.dot.dead { background: var(--on); }
+</style>
+</head>
+<body>
+	<div class="panel">
+		<h1>⛏ Remote Redstone</h1>
+		<p class="sub">Control your in-game redstone block</p>
+
+		<div id="lamp" class="lamp"></div>
+		<div id="status" class="status off">OFF</div>
+		<div id="meta" class="meta"></div>
+
+		<button id="toggle">Toggle</button>
+		<div class="row">
+			<button id="btnOn">Turn ON</button>
+			<button id="btnOff">Turn OFF</button>
+		</div>
+
+		<div class="conn">
+			<span id="dot" class="dot"></span>
+			<span id="connText">connecting…</span>
+		</div>
+	</div>
+
+<script>
+	const lamp = document.getElementById("lamp");
+	const statusEl = document.getElementById("status");
+	const metaEl = document.getElementById("meta");
+	const toggleBtn = document.getElementById("toggle");
+	const onBtn = document.getElementById("btnOn");
+	const offBtn = document.getElementById("btnOff");
+	const dot = document.getElementById("dot");
+	const connText = document.getElementById("connText");
+
+	let current = null;
+
+	function render(on) {
+		current = on;
+		lamp.classList.toggle("on", on);
+		statusEl.textContent = on ? "ON" : "OFF";
+		statusEl.className = "status " + (on ? "on" : "off");
+		toggleBtn.textContent = on ? "Turn OFF" : "Turn ON";
+		toggleBtn.classList.toggle("is-on", on);
+	}
+
+	function setLive(live) {
+		dot.className = "dot " + (live ? "live" : "dead");
+		connText.textContent = live ? "connected to localhost" : "server unreachable";
+	}
+
+	async function post(route) {
+		const buttons = [toggleBtn, onBtn, offBtn];
+		buttons.forEach(b => b.disabled = true);
+		try {
+			const res = await fetch(route, { method: "POST" });
+			const data = await res.json();
+			render(data.on);
+			setLive(true);
+		} catch (e) {
+			setLive(false);
+		} finally {
+			buttons.forEach(b => b.disabled = false);
+		}
+	}
+
+	toggleBtn.addEventListener("click", () => post("/toggle"));
+	onBtn.addEventListener("click", () => post("/on"));
+	offBtn.addEventListener("click", () => post("/off"));
+
+	// Poll real state every second so the UI reflects in-game right-click toggles too.
+	async function poll() {
+		try {
+			const res = await fetch("/state", { cache: "no-store" });
+			const data = await res.json();
+			render(data.on);
+			setLive(true);
+			if (data.updatedAt) {
+				const secs = Math.round((Date.now() - data.updatedAt) / 1000);
+				metaEl.textContent = "last change " + (secs < 2 ? "just now" : secs + "s ago");
+			}
+		} catch (e) {
+			setLive(false);
+		}
+	}
+
+	poll();
+	setInterval(poll, 1000);
+</script>
+</body>
+</html>

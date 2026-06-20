@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "remoteredstone",
+	"version": "${version}",
+	"name": "Remote Redstone",
+	"description": "A toggleable redstone power source you can control from a web dashboard.",
+	"authors": [
+		"Tesseracter"
+	],
+	"contact": {},
+	"license": "MIT",
+	"icon": "assets/remoteredstone/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.remoteredstone.RemoteRedstone"
+		],
+		"client": [
+			"com.remoteredstone.client.RemoteRedstoneClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~26.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

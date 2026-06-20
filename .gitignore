@@ -1,0 +1,25 @@
+# --- Gradle / Loom (mod build artifacts) ---
+mod/.gradle/
+mod/build/
+mod/out/
+mod/run/
+mod/.loom-cache/
+**/*.log
+
+# --- Node (control server) ---
+web/node_modules/
+web/state.json
+
+# --- IDE ---
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+bin/
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+desktop.ini

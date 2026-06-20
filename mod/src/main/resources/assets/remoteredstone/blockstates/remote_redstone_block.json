@@ -1,0 +1,10 @@
+{
+	"variants": {
+		"powered=false": {
+			"model": "remoteredstone:block/remote_redstone_block"
+		},
+		"powered=true": {
+			"model": "remoteredstone:block/remote_redstone_block_on"
+		}
+	}
+}
